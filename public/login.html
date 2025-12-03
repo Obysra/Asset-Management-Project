@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Giriş Yap</title>
+<link rel="stylesheet" href="css/logo.css">
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: url('https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1950&q=80') no-repeat center center fixed;
+      background-size: cover;
+      font-family: 'Segoe UI', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    body::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: -1;
+    }
+    .login-container {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 2rem 3rem;
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+      text-align: center;
+      max-width: 400px;
+      width: 100%;
+      animation: fadeIn 1s ease;
+    }
+    .login-container h2 {
+      margin-bottom: 1.5rem;
+      color: #2c3e50;
+    }
+    .login-container input {
+      width: 100%;
+      padding: 0.8rem;
+      margin-bottom: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 12px;
+      font-size: 1rem;
+      transition: border-color 0.3s ease;
+    }
+    .login-container input:focus {
+      border-color: #0984e3;
+      outline: none;
+    }
+    .login-container button {
+      width: 100%;
+      padding: 0.8rem;
+      background: linear-gradient(135deg, #0984e3, #6c5ce7);
+      color: white;
+      font-size: 1rem;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+    .login-container button:hover {
+      background: linear-gradient(135deg, #0652dd, #341f97);
+    }
+    .error {
+      color: red;
+      margin-top: 1rem;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body data-page="login">
+  <div class="login-container">
+    <h2>🔐 Giriş Yap</h2>
+    <form id="loginForm">
+      <input type="text" id="username" placeholder="Kullanıcı Adı" required>
+      <input type="password" id="password" placeholder="Şifre" required>
+      <input type="hidden" id="firmaId" value="1">
+      <button type="submit">Giriş Yap</button>
+      <p class="error" id="errorMsg"></p>
+    </form>
+  </div>
+  <script>
+    const form = document.getElementById("loginForm");
+    const errorMsg = document.getElementById("errorMsg");
+  form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const username = document.getElementById("username").value.trim();
+  const password = document.getElementById("password").value.trim();
+  const firmaId = parseInt(document.getElementById("firmaId").value);
+
+ const response = await fetch(`${window.location.origin}/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+    body: JSON.stringify({ username, password, firmaId })
+  });
+  if (response.ok) {
+    window.location.href = "/form.html";
+  } else {
+    const hata = await response.text();
+    console.warn("❌ Giriş başarısız:", hata);
+    errorMsg.textContent = "❌ Hatalı kullanıcı adı veya şifre!";
+  }
+});
+  </script>
+    <div id="obysra-corner-logo">
+  <img src="images/obysra-logo.png" alt="Obysra Logo">
+</div>
+
+</body>
+</html>

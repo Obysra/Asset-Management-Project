@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Veri Tanımlama</title>
+<link rel="stylesheet" href="css/logo.css">
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f2f5;
+      padding: 30px;
+    }
+    h2 {
+      background: #2d3436;
+      color: white;
+      padding: 10px;
+      border-radius: 8px;
+    }
+    .bolum {
+      background: white;
+      padding: 20px;
+      margin: 20px 0;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+input {
+  padding: 12px;
+  margin: 8px;
+  width: 240px;
+  border: 1px solid #000000; /* 🔷 Mavi ve net border */
+  border-radius: 8px;
+  font-size: 1rem;
+  background-color: white;
+  color: #2d3436;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+/* Üzerine tıklanınca border ve glow efekti */
+input:focus {
+  border: 1px solid #0984e3; /* 🔷 Mavi border */
+  outline: none;
+  box-shadow: 0 0 8px rgba(108, 92, 231, 0.4);
+}
+
+/* Placeholder görünürlüğü */
+input::placeholder {
+  color: #636e72;
+  opacity: 1;
+}
+
+    button {
+      padding: 10px 20px;
+      background-color: #0984e3;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #0652DD;
+    }
+    .ortala {
+      display: flex;
+      justify-content: center;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <h2 id="kategoriBaslik">🗂️ Kategori Ekle</h2>
+  <div class="bolum">
+    <input type="text" id="anaKategori" placeholder="Ana Kategori (TR)">
+    <input type="text" id="anaKategoriEN" placeholder="Ana Kategori (EN)">
+    <input type="text" id="altKategori" placeholder="Alt Kategori (TR)">
+    <input type="text" id="altKategoriEN" placeholder="Alt Kategori (EN)">
+    <button onclick="kategoriEkle()" id="kategoriBtn">Ekle</button>
+  </div>
+
+  <h2 id="sehirBaslik">🌍 Şehir / İlçe Ekle</h2>
+  <div class="bolum">
+    <input type="text" id="sehir" placeholder="Şehir">
+    <input type="text" id="ilce" placeholder="İlçe">
+    <button onclick="sehirEkle()" id="sehirBtn">Ekle</button>
+  </div>
+
+  <h2 id="departmanBaslik">🏢 Departman Ekle</h2>
+  <div class="bolum">
+    <input type="text" id="departman" placeholder="Departman Adı (TR)">
+    <input type="text" id="departmanEN" placeholder="Departman Adı (EN)">
+    <button onclick="departmanEkle()" id="departmanBtn">Ekle</button>
+  </div>
+
+  <div class="ortala">
+    <button onclick="window.location.href='/toplu-veri.html'" id="topluBtn">Toplu Veri Ekle</button>
+  </div>
+
+  <script>
+    function getCookie(name) {
+      const value = `; ${document.cookie}`;
+      const parts = value.split(`; ${name}=`);
+      if (parts.length === 2) return parts.pop().split(';').shift();
+      return null;
+    }
+
+    const authCookie = getCookie("auth");
+    let isEnglish = false;
+    let firmaId = 1;
+
+    if (authCookie) {
+      try {
+        const auth = JSON.parse(decodeURIComponent(authCookie));
+        isEnglish = auth?.Dil === "en";
+        firmaId = auth?.firmaId || 1;
+      } catch (e) {
+        console.error("Auth parse error:", e);
+      }
+    }
+
+    function uygulaIngilizceEtiketler() {
+      document.title = "Define Data";
+      document.getElementById("kategoriBaslik").textContent = "🗂️ Add Category";
+      document.getElementById("kategoriBtn").textContent = "Add";
+      document.getElementById("anaKategori").placeholder = "Main Category (TR)";
+      document.getElementById("anaKategoriEN").placeholder = "Main Category (EN)";
+      document.getElementById("altKategori").placeholder = "Subcategory (TR)";
+      document.getElementById("altKategoriEN").placeholder = "Subcategory (EN)";
+
+      document.getElementById("sehirBaslik").textContent = "🌍 Add City / District";
+      document.getElementById("sehir").placeholder = "City";
+      document.getElementById("ilce").placeholder = "District";
+      document.getElementById("sehirBtn").textContent = "Add";
+
+      document.getElementById("departmanBaslik").textContent = "🏢 Add Department";
+      document.getElementById("departman").placeholder = "Department Name (TR)";
+      document.getElementById("departmanEN").placeholder = "Department Name (EN)";
+      document.getElementById("departmanBtn").textContent = "Add";
+
+      document.getElementById("topluBtn").textContent = "Bulk Data Add";
+    }
+
+    if (isEnglish) uygulaIngilizceEtiketler();
+
+    async function kategoriEkle() {
+      const anaKategori = document.getElementById("anaKategori").value.trim();
+      const altKategori = document.getElementById("altKategori").value.trim();
+      const anaKategoriEN = document.getElementById("anaKategoriEN").value.trim();
+      const altKategoriEN = document.getElementById("altKategoriEN").value.trim();
+      if (!anaKategori || !altKategori) {
+        return alert(isEnglish ? "Please fill in all TR fields." : "Lütfen tüm TR alanlarını doldurun.");
+      }
+
+      await fetch("/kategori-ekle", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ firmaId, anaKategori, altKategori, anaKategoriEN, altKategoriEN })
+      });
+      alert(isEnglish ? "Category added." : "Kategori eklendi.");
+    }
+
+    async function sehirEkle() {
+      const sehir = document.getElementById("sehir").value.trim();
+      const ilce = document.getElementById("ilce").value.trim();
+      if (!sehir || !ilce) {
+        return alert(isEnglish ? "Please fill in all fields." : "Lütfen tüm alanları doldurun.");
+      }
+
+      await fetch("/sehir-ekle", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ firmaId, sehir, ilce })
+      });
+      alert(isEnglish ? "City/District added." : "Şehir/ilçe eklendi.");
+    }
+
+    async function departmanEkle() {
+      const departman = document.getElementById("departman").value.trim();
+      const departmanEN = document.getElementById("departmanEN").value.trim();
+      if (!departman) {
+        return alert(isEnglish ? "Department name cannot be empty." : "Departman adı boş bırakılamaz.");
+      }
+
+      await fetch("/departman-ekle", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ firmaId, departman, departmanEN })
+      });
+      alert(isEnglish ? "Department added." : "Departman eklendi.");
+    }
+    document.addEventListener("DOMContentLoaded", async () => {
+  const authCookie = getCookie("auth");
+  let username = "";
+  if (!authCookie) return;
+  try {
+    const auth = JSON.parse(decodeURIComponent(authCookie));
+    username = auth.username;
+    firmaId = auth.firmaId || 1;
+  } catch (e) {
+    console.error("Auth parse error:", e);
+    return;
+  }
+
+  // Dil bilgisini backend'den al
+  try {
+    const res = await fetch(`/ayarlar/${username}`);
+    const ayar = await res.json();
+    isEnglish = ayar?.Dil === "en";
+    if (isEnglish) uygulaIngilizceEtiketler();
+  } catch (err) {
+    console.error("Dil ayarı alınamadı:", err);
+  }
+});
+
+  </script>
+    <div id="obysra-corner-logo">
+  <img src="images/obysra-logo.png" alt="Obysra Logo">
+</div>
+
+</body>
+</html>

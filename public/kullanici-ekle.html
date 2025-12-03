@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kullanıcı Ekle</title>
+<link rel="stylesheet" href="css/logo.css">
+  <style>
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', sans-serif;
+  background-image: url('/araba.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.kullanici-ekle-container {
+  background: rgba(255, 255, 255, 0.93);
+  padding: 2.5rem;
+  border-radius: 18px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  width: 400px;
+}
+h2 {
+  text-align: center;
+  color: #2c3e50;
+}
+input, select, button {
+  width: 100%;
+  padding: 0.75rem;
+  margin: 0.5rem 0;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  font-size: 1rem;
+}
+button {
+  background-color: #27ae60;
+  color: white;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+button:hover {
+  background-color: #1e8449;
+}
+.geri-btn {
+  background-color: #3498db;
+}
+.geri-btn:hover {
+  background-color: #2980b9;
+}
+  </style>
+</head>
+<body class="kullanici-ekle">
+<div class="kullanici-ekle-container">
+  <h2>👤 Yeni Kullanıcı Ekle</h2>
+  <input type="text" id="yeniKullaniciAdi" placeholder="Kullanıcı Adı">
+  <input type="password" id="yeniSifre" placeholder="Şifre">
+  <select id="yeniRol">
+    <option value="">Rol Seçin</option>
+    <option value="mudur">Müdür</option>
+    <option value="mudurYardimcisi">Müdür Yardımcısı</option>
+    <option value="personel">Personel</option>
+  </select>
+  <button id="kullaniciEkleBtn">➕ Kullanıcı Ekle</button>
+  <button class="geri-btn" onclick="window.location.href='/form.html'">🔙 Geri Dön</button>
+</div>
+
+<script>
+function getCookie(name) {
+  const value = `; ${document.cookie}`;
+  const parts = value.split(`; ${name}=`);
+  if (parts.length === 2) return parts.pop().split(';').shift();
+}
+
+let ayar = {};
+let isEnglish = false;
+let firmaId = 0;
+
+(async () => {
+  const auth = getCookie("auth");
+  if (auth) {
+    try {
+      const parsed = JSON.parse(decodeURIComponent(auth));
+      firmaId = parsed.firmaId;
+      const res = await fetch(`/ayarlar/${parsed.username}`);
+      ayar = await res.json();
+      if (ayar.Dil === "en") {
+        isEnglish = true;
+        cevirileriUygula();
+      }
+    } catch (err) {
+      console.warn("⚠️ Ayar bilgisi alınamadı:", err);
+    }
+  } else {
+    window.location.href = "/login.html";
+  }
+})();
+
+function cevirileriUygula() {
+  document.title = "Add User";
+  document.querySelector("h2").textContent = "👤 Add New User";
+  document.getElementById("yeniKullaniciAdi").placeholder = "Username";
+  document.getElementById("yeniSifre").placeholder = "Password";
+  const rolSelect = document.getElementById("yeniRol");
+  rolSelect.options[0].text = "Select Role";
+  rolSelect.options[1].text = "Manager";
+  rolSelect.options[2].text = "Assistant Manager";
+  rolSelect.options[3].text = "Staff";
+  document.getElementById("kullaniciEkleBtn").textContent = "➕ Add User";
+  document.querySelector(".geri-btn").textContent = "🔙 Go Back";
+}
+
+document.getElementById("kullaniciEkleBtn").addEventListener("click", async () => {
+  const KullaniciAdi = document.getElementById("yeniKullaniciAdi").value;
+  const Sifre = document.getElementById("yeniSifre").value;
+  const Rol = document.getElementById("yeniRol").value;
+  if (!KullaniciAdi || !Sifre || !Rol) {
+    return bildirimGoster(isEnglish ? "Please fill in all fields!" : "Lütfen tüm alanları doldurun!");
+  }
+
+  const response = await fetch("/kullanicilar", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ KullaniciAdi, Sifre, Rol, FirmaId: firmaId })
+  });
+
+  if (response.ok) {
+    bildirimGoster(isEnglish ? "✅ User added!" : "✅ Kullanıcı eklendi!");
+    document.getElementById("yeniKullaniciAdi").value = "";
+    document.getElementById("yeniSifre").value = "";
+    document.getElementById("yeniRol").value = "";
+  } else {
+    const hata = await response.text();
+    bildirimGoster((isEnglish ? "❌ Error: " : "❌ Hata: ") + hata);
+  }
+});
+</script>
+<script src="/js/bildirim.js"></script>
+  <div id="obysra-corner-logo">
+  <img src="images/obysra-logo.png" alt="Obysra Logo">
+</div>
+
+</body>
+</html>

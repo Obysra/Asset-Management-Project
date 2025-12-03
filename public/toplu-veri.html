@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Toplu Veri Yükle</title>
+  <link rel="stylesheet" href="css/logo.css">
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #dfe6e9, #b2bec3);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #2d3436;
+    }
+
+    h1 {
+      margin: 0 0 1.5rem 0;
+      padding: 0;
+      font-size: 2rem;
+      background: linear-gradient(to right, #0984e3, #6c5ce7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-align: center;
+    }
+
+    .container {
+      background: white;
+      padding: 2.5rem;
+      border-radius: 20px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.1);
+      max-width: 500px;
+      width: 90%;
+      animation: fadeIn 0.7s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    input[type="file"] {
+      width: 100%;
+      padding: 1.2rem;
+      border: 2px dashed #74b9ff;
+      border-radius: 16px;
+      background-color: #f0f4f8;
+      transition: border-color 0.3s, background-color 0.3s;
+      cursor: pointer;
+      margin-bottom: 1.5rem;
+    }
+
+    input[type="file"]:hover {
+      border-color: #0984e3;
+      background-color: #eaf4ff;
+    }
+
+    button {
+      background: linear-gradient(135deg, #00b894, #0984e3);
+      color: white;
+      padding: 0.9rem 1.4rem;
+      font-size: 1rem;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      width: 100%;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      margin-bottom: 1rem;
+    }
+
+    button:hover {
+      transform: scale(1.03);
+      box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+    }
+
+    #geriBtn {
+      background: linear-gradient(135deg, #636e72, #2d3436);
+    }
+
+    #geriBtn:hover {
+      background: linear-gradient(135deg, #2d3436, #000);
+    }
+
+    #sonuc {
+      margin-top: 1rem;
+      font-weight: bold;
+      text-align: center;
+      font-size: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <h1 id="baslik">📥 Toplu Veri Yükle</h1>
+
+  <div class="container">
+<form id="yuklemeForm">
+  <input type="file" id="excelDosya" accept=".xlsx" required />
+  <button type="submit" id="yukleBtn">Yükle</button>
+  <div id="sonuc"></div>
+  <button type="button" id="geriBtn" onclick="window.location.href='form.html'">Geri Dön</button>
+</form>
+  </div>
+
+  <script>
+    function getCookie(name) {
+      const value = `; ${document.cookie}`;
+      const parts = value.split(`; ${name}=`);
+      if (parts.length === 2) return parts.pop().split(";").shift();
+    }
+
+    let firmaId = 1;
+    let isEnglish = false;
+
+    (async () => {
+      try {
+        const auth = getCookie("auth");
+        if (!auth) throw new Error("Cookie bulunamadı");
+
+        const parsed = JSON.parse(decodeURIComponent(auth));
+        firmaId = parsed.firmaId;
+
+        const res = await fetch(`/ayarlar/${parsed.username}`);
+        const ayar = await res.json();
+        isEnglish = ayar?.Dil === "en";
+
+        if (isEnglish) {
+          document.title = "Bulk Data Upload";
+          document.getElementById("baslik").textContent = "📥 Bulk Data Upload";
+          document.getElementById("yukleBtn").textContent = "Upload";
+          document.getElementById("geriBtn").textContent = "Back";
+        }
+      } catch (err) {
+        console.warn("Dil/Firma ayarı alınamadı:", err);
+      }
+    })();
+
+    const form = document.getElementById("yuklemeForm");
+    const sonuc = document.getElementById("sonuc");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const dosyaInput = document.getElementById("excelDosya");
+      if (dosyaInput.files.length === 0) {
+        sonuc.textContent = isEnglish ? "Please select a file." : "Lütfen bir dosya seçin.";
+        sonuc.style.color = "red";
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("dosya", dosyaInput.files[0]);
+      formData.append("firmaId", firmaId);
+
+      try {
+        const res = await fetch("/veri/toplu-ekle", {
+          method: "POST",
+          body: formData
+        });
+        const text = await res.text();
+        sonuc.textContent = text;
+        sonuc.style.color = res.ok ? "green" : "red";
+      } catch (err) {
+        sonuc.textContent = (isEnglish ? "❌ Error: " : "❌ Hata: ") + err.message;
+        sonuc.style.color = "red";
+      }
+    });
+  </script>
+
+  <script src="/js/bildirim.js"></script>
+
+  <div id="obysra-corner-logo">
+    <img src="images/obysra-logo.png" alt="Obysra Logo">
+  </div>
+</body>
+</html>

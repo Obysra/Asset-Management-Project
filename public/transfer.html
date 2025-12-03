@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Demirbaş Transfer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="css/logo.css">
+  <style>
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: url('geo.jpg') repeat center center fixed;
+  background-size: auto;
+  color: #2c3e50;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  overflow: hidden;
+}
+    .container {
+      background: rgba(255, 255, 255, 0.9);
+      padding: 2rem 3rem;
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      max-width: 500px;
+      width: 100%;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+    label {
+      display: block;
+      margin: 1rem 0 0.5rem;
+      font-weight: bold;
+    }
+    select, button {
+      width: 100%;
+      padding: 0.7rem;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      font-size: 1rem;
+    }
+    button {
+      background: linear-gradient(135deg, #00b894, #0984e3);
+      color: white;
+      margin-top: 1.5rem;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+    button:hover {
+      background: linear-gradient(135deg, #0984e3, #00b894);
+    }
+    .geri {
+      margin-top: 1rem;
+      background: #636e72;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1 id="baslik">Demirbaş Transfer</h1>
+    <div id="demirbasBilgi"></div>
+
+    <label for="yeniKullanici" id="yeniLabel">Yeni Zimmetli Kişi</label>
+    <select id="yeniKullanici"></select>
+
+    <button id="transferBtn">Transfer Et</button>
+    <button class="geri" onclick="window.location.href='/form.html'">Listeye Dön</button>
+  </div>
+
+  <script src="/js/bildirim.js"></script>
+  <script>
+    let firmaId = 0;
+    let isEnglish = false;
+
+    async function init() {
+      const cookie = document.cookie.split('; ').find(c => c.startsWith("auth="));
+      if (!cookie) {
+        window.location.href = "/login.html";
+        return;
+      }
+      const parsed = JSON.parse(decodeURIComponent(cookie.split("=")[1]));
+      firmaId = parsed.firmaId || 0;
+      const username = parsed.username;
+
+      try {
+        const res = await fetch(`/ayarlar/${username}`);
+        const ayar = await res.json();
+        isEnglish = ayar.Dil === "en";
+        if (ayar.FontSize === "small") document.body.style.fontSize = "12px";
+        else if (ayar.FontSize === "large") document.body.style.fontSize = "18px";
+        else document.body.style.fontSize = "16px";
+      } catch (e) {
+        console.warn("⚠️ Ayar yüklenemedi:", e);
+      }
+
+      if (isEnglish) {
+        document.getElementById("baslik").textContent = "Transfer Asset";
+        document.getElementById("transferBtn").textContent = "Transfer";
+        document.querySelector(".geri").textContent = "Back to List";
+        document.getElementById("yeniLabel").textContent = "New Assignee";
+      }
+
+      await yukleDemirbasBilgi();
+      await doldurKullanicilar();
+    }
+
+    async function yukleDemirbasBilgi() {
+      const id = new URLSearchParams(window.location.search).get("id");
+      if (!id) return bildirimGoster("ID bulunamadı");
+
+      try {
+        const res = await fetch(`/demirbaslar/${id}`);
+        const data = await res.json();
+        document.getElementById("demirbasBilgi").innerHTML = `
+          <p><strong>${isEnglish ? "Product Name" : "Ürün Adı"}:</strong> ${data.Ad}</p>
+          <p><strong>${isEnglish ? "Serial No" : "Seri No"}:</strong> ${data.SeriNo}</p>
+          <p><strong>${isEnglish ? "Current Assignee" : "Şu Anki Zimmetli"}:</strong> ${data.ZimmetliKisi}</p>
+        `;
+      } catch (err) {
+        console.error("❌ Demirbaş çekilemedi:", err);
+        bildirimGoster(isEnglish ? "Failed to load asset info." : "Demirbaş bilgisi alınamadı.");
+      }
+    }
+
+    async function doldurKullanicilar() {
+      try {
+        const res = await fetch(`/kullanicilar?firmaId=${firmaId}`);
+        const kullanicilar = await res.json();
+        const select = document.getElementById("yeniKullanici");
+        kullanicilar.forEach(k => {
+          const opt = document.createElement("option");
+          opt.value = k.KullaniciAdi;
+          opt.textContent = k.KullaniciAdi;
+          select.appendChild(opt);
+        });
+      } catch (e) {
+        console.warn("❌ Kullanıcılar alınamadı:", e);
+      }
+    }
+
+    document.getElementById("transferBtn").addEventListener("click", async () => {
+      const id = new URLSearchParams(window.location.search).get("id");
+      const yeniZimmetli = document.getElementById("yeniKullanici").value;
+      if (!yeniZimmetli) return bildirimGoster(isEnglish ? "Please select a user" : "Lütfen bir kullanıcı seçin");
+
+      try {
+        const res = await fetch(`/demirbaslar/${id}/transfer`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ZimmetliKisi: yeniZimmetli })
+        });
+
+        if (res.ok) {
+          bildirimGoster(isEnglish ? "Transfer successful!" : "Transfer başarılı!");
+          window.location.href = "/form.html";
+        } else {
+          bildirimGoster(isEnglish ? "Transfer failed!" : "Transfer başarısız oldu!");
+        }
+      } catch (err) {
+        console.error("❌ Transfer hatası:", err);
+        bildirimGoster(isEnglish ? "Error during transfer." : "Transfer sırasında hata oluştu.");
+      }
+    });
+
+    document.addEventListener("DOMContentLoaded", init);
+  </script>
+    <div id="obysra-corner-logo">
+  <img src="images/obysra-logo.png" alt="Obysra Logo">
+</div>
+
+</body>
+</html>

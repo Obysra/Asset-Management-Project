@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Şifre Değiştir</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="css/logo.css">
+  <style>
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(135deg, #dfe6e9, #b2bec3); /* Daha modern arkaplan */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+}
+
+.container {
+  background: #ffffff;
+  padding: 2.5rem;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1); /* Daha yumuşak gölge */
+  width: 400px;
+  transition: transform 0.3s ease;
+}
+
+.container:hover {
+  transform: scale(1.01); /* Hafif hover efekti */
+}
+
+h2 {
+  text-align: center;
+  margin-bottom: 2rem;
+  font-size: 1.6rem;
+  color: #2d3436;
+}
+
+button {
+  width: 100%;
+  padding: 12px;
+  font-size: 16px;
+  margin-top: 12px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+button:hover {
+  transform: scale(1.02);
+}
+
+.input-group {
+  position: relative;
+  margin-bottom: 22px;
+}
+
+.input-group input {
+  width: 100%;
+  padding: 12px 44px 12px 12px; /* Sağda göz ikonu için boşluk */
+  font-size: 15px;
+  border: 2px solid #000; /* Başlangıçta siyah */
+  border-radius: 6px;
+  box-sizing: border-box;
+  background-color: white;
+  color: #2d3436;
+  transition: border-color 0.3s ease;
+}
+
+.input-group input:focus {
+  border-color: #0984e3; /* Tıklanınca mavi */
+  outline: none;
+}
+
+.input-group input::placeholder {
+  color: #636e72;
+}
+
+.toggle-eye {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  cursor: pointer;
+  font-size: 18px;
+  color: #555;
+  z-index: 2;
+}
+
+.toggle-eye:hover {
+  color: #000;
+}
+
+    .error-text {
+    position: absolute;
+    bottom: -18px;
+    left: 0;
+    color: red;
+    font-size: 13px;
+    display: none;
+    }
+
+    .btn-primary {
+      background-color: #3498db;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background-color: #2980b9;
+    }
+
+    .btn-secondary {
+      background-color: #bdc3c7;
+      color: #2c3e50;
+    }
+
+    .btn-secondary:hover {
+      background-color: #95a5a6;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>🔐 Şifre Değiştir</h2>
+
+    <div class="input-group">
+      <input type="password" id="eskiSifre" placeholder="Eski şifre">
+      <span class="toggle-eye" onclick="togglePassword('eskiSifre', this)">
+        <i class="fa-solid fa-eye"></i>
+      </span>
+      <div id="hata-eski" class="error-text">Eski şifre girilmelidir.</div>
+    </div>
+
+    <div class="input-group">
+      <input type="password" id="yeniSifre" placeholder="Yeni şifre">
+      <span class="toggle-eye" onclick="togglePassword('yeniSifre', this)">
+        <i class="fa-solid fa-eye"></i>
+      </span>
+      <div id="hata-yeni" class="error-text">Şifre en az 6 karakter olmalı, harf ve rakam içermelidir.</div>
+    </div>
+
+    <div class="input-group">
+      <input type="password" id="yeniSifreTekrar" placeholder="Yeni şifre (tekrar)">
+      <span class="toggle-eye" onclick="togglePassword('yeniSifreTekrar', this)">
+        <i class="fa-solid fa-eye"></i>
+      </span>
+      <div id="hata-tekrar" class="error-text">Şifreler eşleşmiyor.</div>
+    </div>
+
+    <button class="btn-primary" onclick="sifreDegistir()">Kaydet</button>
+    <button class="btn-secondary" onclick="window.location.href='ayarlar.html'">← Geri Dön</button>
+  </div>
+
+  <script>
+    const yeni = document.getElementById("yeniSifre");
+    const tekrar = document.getElementById("yeniSifreTekrar");
+    const eski = document.getElementById("eskiSifre");
+
+    eski.addEventListener("keyup", () => {
+      document.getElementById("hata-eski").style.display = eski.value ? "none" : "block";
+    });
+
+    yeni.addEventListener("keyup", () => {
+      const s = yeni.value;
+      const dogru = s.length >= 6 && /[a-zA-Z]/.test(s) && /[0-9]/.test(s);
+      document.getElementById("hata-yeni").style.display = dogru ? "none" : "block";
+      // eşleşme kontrolü de canlı güncellensin
+      kontrolEt();
+    });
+
+    tekrar.addEventListener("keyup", kontrolEt);
+
+    function kontrolEt() {
+      const esitMi = yeni.value === tekrar.value;
+      document.getElementById("hata-tekrar").style.display = esitMi ? "none" : "block";
+    }
+
+    function togglePassword(id, iconSpan) {
+      const input = document.getElementById(id);
+      const icon = iconSpan.querySelector("i");
+
+      if (input.type === "password") {
+        input.type = "text";
+        icon.classList.remove("fa-eye");
+        icon.classList.add("fa-eye-slash");
+      } else {
+        input.type = "password";
+        icon.classList.remove("fa-eye-slash");
+        icon.classList.add("fa-eye");
+      }
+    }
+
+    function getCookie(name) {
+      const value = `; ${document.cookie}`;
+      const parts = value.split(`; ${name}=`);
+      if (parts.length === 2) return parts.pop().split(';').shift();
+    }
+
+    async function sifreDegistir() {
+      const username = JSON.parse(decodeURIComponent(getCookie("auth")) || "{}").username;
+      if (!username) return alert("Oturum hatası.");
+
+      const eskiVal = eski.value;
+      const yeniVal = yeni.value;
+      const tekrarVal = tekrar.value;
+
+      // Son güvenlik kontrolü (gereksiz ama garanti olsun)
+      if (
+        !eskiVal ||
+        yeniVal.length < 6 ||
+        !/[a-zA-Z]/.test(yeniVal) ||
+        !/[0-9]/.test(yeniVal) ||
+        yeniVal !== tekrarVal
+      ) {
+        alert("Lütfen hataları düzeltin.");
+        return;
+      }
+
+      const res = await fetch("http://localhost:3010/sifre-degistir", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, eski: eskiVal, yeni: yeniVal }),
+      });
+
+      const sonuc = await res.json();
+      alert(sonuc.mesaj);
+      if (sonuc.mesaj.includes("başarıyla")) {
+        window.location.href = "ayarlar.html";
+      }
+    }
+  </script>
+    <div id="obysra-corner-logo">
+  <img src="images/obysra-logo.png" alt="Obysra Logo">
+</div>
+
+</body>
+</html>

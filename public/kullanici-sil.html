@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kullanıcı Sil</title>
+<link rel="stylesheet" href="css/logo.css">
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #dfe6e9, #b2bec3);
+      margin: 0;
+      padding: 2rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .container {
+      background: white;
+      padding: 2.5rem;
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+    }
+    h1 {
+      color: #2d3436;
+      margin-bottom: 2rem;
+    }
+    select {
+      width: 100%;
+      padding: 0.8rem;
+      font-size: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 12px;
+      margin-bottom: 1.5rem;
+    }
+    button {
+      padding: 0.8rem 1.6rem;
+      font-size: 1rem;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      color: white;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    #silBtn {
+      background: linear-gradient(135deg, #d63031, #e17055);
+      margin-bottom: 1rem;
+    }
+    #geriDonBtn {
+      background: linear-gradient(135deg, #0984e3, #6c5ce7);
+    }
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1 id="baslik">🗑️ Kullanıcı Sil</h1>
+    <select id="kullaniciSec">
+      <option value="">Kullanıcı Seçin</option>
+    </select>
+    <button id="silBtn">Sil</button>
+    <button id="geriDonBtn">Geri Dön</button>
+  </div>
+<script>
+  function getCookie(name) {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+  }
+  let ayar = {};
+  let isEnglish = false;
+  let firmaId = null;
+  async function ayarYukle() {
+    const auth = getCookie("auth");
+    if (auth) {
+      try {
+        const parsed = JSON.parse(decodeURIComponent(auth));
+        firmaId = parsed.firmaId;
+        const res = await fetch(`/ayarlar/${parsed.username}`);
+        ayar = await res.json();
+        isEnglish = ayar.Dil === "en";
+        sayfayiHazirla();
+      } catch (err) {
+        console.warn("⚠️ Ayar bilgisi alınamadı:", err);
+      }
+    }
+  }
+  async function sayfayiHazirla() {
+    const select = document.getElementById("kullaniciSec");
+    if (isEnglish) {
+      document.title = "Delete User";
+      document.getElementById("baslik").textContent = "🗑️ Delete User";
+      document.querySelector("#kullaniciSec option").textContent = "Select User";
+      document.getElementById("silBtn").textContent = "Delete";
+      document.getElementById("geriDonBtn").textContent = "Back";
+    }
+    try {
+      const response = await fetch(`/kullanicilar?firmaId=${firmaId}`);
+      const kullanicilar = await response.json();
+      kullanicilar.forEach(k => {
+        const opt = document.createElement("option");
+        opt.value = k.KullaniciAdi;
+        opt.textContent = k.KullaniciAdi;
+        select.appendChild(opt);
+      });
+    } catch (err) {
+      console.error("❌ Kullanıcılar yüklenemedi:", err);
+    }
+    if (ayar.FontSize === "small") {
+      document.body.style.fontSize = "12px";
+    } else if (ayar.FontSize === "large") {
+      document.body.style.fontSize = "18px";
+    } else {
+      document.body.style.fontSize = "16px";
+    }
+    document.getElementById("silBtn").addEventListener("click", async () => {
+      const secilen = select.value;
+      if (!secilen) {
+        return bildirimGoster(isEnglish ? "Please select a user to delete." : "Lütfen silinecek kullanıcıyı seçin.");
+      }
+      const onay = confirm(isEnglish
+        ? `Are you sure you want to delete user "${secilen}"?`
+        : `${secilen} adlı kullanıcı silinsin mi?`);
+      if (!onay) return;
+
+      const res = await fetch(`/kullanicilar/${secilen}`, { method: "DELETE" });
+      if (res.ok) {
+        bildirimGoster(isEnglish ? "✅ User deleted." : "✅ Kullanıcı silindi.");
+        location.reload();
+      } else {
+        bildirimGoster(isEnglish ? "❌ Deletion failed." : "❌ Silme işlemi başarısız.");
+      }
+    });
+    document.getElementById("geriDonBtn").addEventListener("click", () => {
+      window.location.href = "/form.html";
+    });
+  }
+  document.addEventListener("DOMContentLoaded", ayarYukle);
+</script>
+  <script src="/js/bildirim.js"></script>
+    <div id="obysra-corner-logo">
+  <img src="images/obysra-logo.png" alt="Obysra Logo">
+</div>
+
+</body>
+</html>

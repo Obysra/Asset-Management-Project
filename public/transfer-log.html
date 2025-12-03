@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Transfer Logları</title>
+<link rel="stylesheet" href="css/logo.css">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 40px;
+      background-color: #f5f6fa;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    th, td {
+      padding: 12px 20px;
+      border-bottom: 1px solid #eee;
+      text-align: left;
+    }
+    th {
+      background-color: #0984e3;
+      color: white;
+    }
+    tr:hover {
+      background-color: #f1f2f6;
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .filtre-kutu {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      max-width: 400px;
+      margin: 20px auto;
+      text-align: center;
+    }
+    .filtre-kutu label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 10px;
+      color: #2c3e50;
+      font-size: 1.1rem;
+    }
+    .filtre-kutu input[type="month"] {
+      padding: 10px 15px;
+      font-size: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+    #filtreBtn {
+      padding: 10px 20px;
+      background: linear-gradient(135deg, #00b894, #0984e3);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.3s ease, transform 0.2s ease;
+    }
+    #filtreBtn:hover {
+      background: linear-gradient(135deg, #00cec9, #74b9ff);
+      transform: translateY(-2px);
+    }
+    button {
+      margin: 10px;
+    }
+  </style>
+</head>
+<body>
+  <button onclick="logTemizle()" style="background-color:#d63031;color:white;padding:10px 20px;border:none;border-radius:8px;cursor:pointer;font-weight:bold;">🗑️ Logları Temizle</button>
+  <button onclick="window.open('/transfer-log-export')" style="background: linear-gradient(135deg, #6c5ce7, #00b894); color:white; padding:10px 20px; border:none; border-radius:10px; font-weight:bold; cursor:pointer;">📥 Excel Olarak İndir</button>
+
+  <div class="filtre-kutu">
+    <label for="tarihFiltre">📅 Ay / Yıl Filtrele</label>
+    <div style="display: flex; gap: 10px; align-items: center; justify-content: center;">
+      <input type="month" id="tarihFiltre" />
+      <button onclick="loglariYukle()" id="filtreBtn">Filtrele</button>
+    </div>
+  </div>
+
+  <h2 id="baslik">🔁 Transfer Logları</h2>
+  <table>
+    <thead>
+      <tr>
+        <th id="thTarih">Tarih</th>
+        <th id="thId">Demirbaş ID</th>
+        <th>Transfer</th>
+      </tr>
+    </thead>
+    <tbody id="logTablosu"></tbody>
+  </table>
+
+  <script src="/js/bildirim.js"></script>
+  <script src="/js/tarih-format.js"></script>
+  <script>
+    let tarihFormati = "YYYY-MM-DD";
+    let isEnglish = false;
+    let firmaId = 0;
+
+    async function loglariYukle() {
+      try {
+        const res = await fetch(`/transfer-log?firmaId=${firmaId}`);
+        const satirlar = await res.json();
+        const tbody = document.getElementById("logTablosu");
+        tbody.innerHTML = "";
+
+        const filtre = document.getElementById("tarihFiltre").value;
+        const secilenYil = filtre?.split("-")[0];
+        const secilenAy = filtre?.split("-")[1];
+
+        let eklenen = 0;
+
+        satirlar.forEach(satir => {
+          const [tarih, idKismi, transferKismi] = satir.split(" | ");
+          const tarihObj = new Date(tarih);
+          const logYil = tarihObj.getFullYear().toString();
+          const logAy = (tarihObj.getMonth() + 1).toString().padStart(2, "0");
+
+          if (filtre && (logYil !== secilenYil || logAy !== secilenAy)) return;
+
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${formatTarih(tarih, tarihFormati)}</td>
+            <td>${idKismi}</td>
+            <td>${transferKismi}</td>
+          `;
+          tbody.appendChild(tr);
+          eklenen++;
+        });
+
+        if (eklenen === 0) {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td colspan="3" style="text-align:center; color:#888;">${isEnglish ? "No logs found." : "Log bulunamadı."}</td>`;
+          tbody.appendChild(tr);
+        }
+
+      } catch (err) {
+        console.error("❌ Log çekme hatası:", err);
+        bildirimGoster(isEnglish ? "Failed to load logs." : "Loglar yüklenemedi.");
+      }
+    }
+
+    async function logTemizle() {
+      if (!confirm(isEnglish ? "Are you sure you want to clear logs?" : "Logları temizlemek istediğinize emin misiniz?")) return;
+      try {
+        const res = await fetch(`/transfer-log-temizle?firmaId=${firmaId}`, { method: "DELETE" });
+        const text = await res.text();
+        bildirimGoster(text);
+        loglariYukle();
+      } catch (err) {
+        bildirimGoster(isEnglish ? "Failed to clear logs." : "Loglar silinemedi.");
+      }
+    }
+
+    (async () => {
+      try {
+        const auth = JSON.parse(decodeURIComponent(document.cookie.split('; ').find(c => c.startsWith("auth=")).split("=")[1]));
+        firmaId = auth.firmaId || 0;
+        const res = await fetch(`/ayarlar/${auth.username}`);
+        const ayar = await res.json();
+
+        tarihFormati = ayar.TarihFormati || "YYYY-MM-DD";
+        isEnglish = ayar.Dil === "en";
+
+        if (ayar.FontSize === "small") document.body.style.fontSize = "12px";
+        else if (ayar.FontSize === "large") document.body.style.fontSize = "18px";
+if (isEnglish) {
+  document.title = "Transfer Logs";
+  document.getElementById("baslik").textContent = "🔁 Transfer Logs";
+  document.getElementById("filtreBtn").textContent = "Filter";
+  document.getElementById("thTarih").textContent = "Date";
+  document.getElementById("thId").textContent = "Asset ID";
+
+
+  const label = document.querySelector("label[for='tarihFiltre']");
+  if (label) label.textContent = "📅 Filter by Month / Year";
+
+  const temizleBtn = document.querySelector("button[onclick*='logTemizle']");
+  if (temizleBtn) temizleBtn.textContent = "🗑️ Clear Logs";
+
+  const indirBtn = document.querySelector("button[onclick*='transfer-log-export']");
+  if (indirBtn) indirBtn.textContent = "📥 Download as Excel";
+}
+
+
+        loglariYukle();
+      } catch (err) {
+        console.warn("❌ Ayarlar yüklenemedi:", err);
+      }
+    })();
+  </script>
+    <div id="obysra-corner-logo">
+  <img src="images/obysra-logo.png" alt="Obysra Logo">
+</div>
+
+</body>
+</html>

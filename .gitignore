@@ -1,0 +1,40 @@
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+
+# Environment Variables
+.env
+.env.local
+.env.development
+.env.production
+.env.test
+
+# Logs
+logs/
+*.log
+*.log.*
+debug.log
+error.log
+
+# OS / System Files
+.DS_Store
+Thumbs.db
+
+# VS Code
+.vscode/
+.history/
+
+# Build / Runtime
+dist/
+build/
+temp/
+tmp/
+
+# Cache
+.cache/
+.npm/
+.pnpm-store/
+

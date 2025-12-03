@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demirbaş QR</title>
+<link rel="stylesheet" href="css/logo.css">
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #f4f6f8;
+      color: #2d3436;
+      text-align: center;
+      padding: 2rem;
+    }
+    .kutu {
+      background: white;
+      padding: 2rem;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      max-width: 500px;
+      margin: auto;
+    }
+    .logo {
+      width: 100px;
+      margin-bottom: 20px;
+    }
+    .qr {
+      margin: 20px 0;
+    }
+    .bilgi p {
+      margin: 6px 0;
+      text-align: left;
+    }
+    button {
+      background-color: #0984e3;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      font-size: 1rem;
+      border-radius: 12px;
+      cursor: pointer;
+      margin: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="kutu">
+    <img src="/logo1.png" class="logo" alt="logo" />
+    <h1 id="urunAd">Demirbaş QR</h1>
+    <div class="qr">
+      <img id="qrKod" src="" alt="QR Kod" />
+    </div>
+    <div class="bilgi" id="bilgiKutusu"></div>
+    <div class="butonlar">
+      <button id="yazdirBtn">🖨️ Yazdır</button>
+      <button id="kapatBtn">📋 Sekmeyi Kapat</button>
+    </div>
+  </div>
+<script>
+  function getCookie(name) {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+  }
+  let isEnglish = false;
+  const urlParams = new URLSearchParams(window.location.search);
+  const id = urlParams.get("id");
+  async function ayarYukle() {
+    const auth = getCookie("auth");
+    if (auth) {
+      try {
+        const parsed = JSON.parse(decodeURIComponent(auth));
+        isEnglish = parsed?.Dil === "en";
+      } catch (err) {
+        console.warn("Dil ayarı okunamadı:", err);
+      }
+    }
+  }
+    document.getElementById("yazdirBtn").addEventListener("click", () => {
+    window.print();
+  });
+
+  document.getElementById("kapatBtn").addEventListener("click", () => {
+    window.close();
+  });
+  async function sayfayiHazirla() {
+    if (!id) {
+      document.body.innerHTML = isEnglish ? "<h2>❌ Asset ID not found.</h2>" : "<h2>❌ ID bulunamadı.</h2>";
+      return;
+    }
+    const host = window.location.origin;
+    const qrURL = `${host}/qr.html?id=${id}`;
+    document.getElementById("qrKod").src =
+      `https://api.qrserver.com/v1/create-qr-code/?data=${encodeURIComponent(qrURL)}&size=180x180`;
+    document.title = isEnglish ? "Asset QR" : "Demirbaş QR";
+    document.getElementById("urunAd").textContent = isEnglish ? "📦 Asset QR" : "📦 Demirbaş QR";
+
+    document.getElementById("yazdirBtn").textContent = isEnglish ? "🖨️ Print" : "🖨️ Yazdır";
+    document.getElementById("kapatBtn").textContent = isEnglish ? "📋 Close Tab" : "📋 Sekmeyi Kapat";
+    try {
+      const res = await fetch(`/demirbaslar/${id}`);
+      const d = await res.json();
+      const t = isEnglish
+        ? {
+            SeriNo: "Serial No",
+            Kategori: "Category",
+            Zimmetli: "Assigned To",
+            Departman: "Department",
+            Lokasyon: "Location",
+            Durum: "Status",
+            Fiyat: "Price",
+            AlimTarihi: "Purchase Date",
+            VerilisTarihi: "Assignment Date",
+            Amortisman: "Depreciation"
+          }
+        : {
+            SeriNo: "Seri No",
+            Kategori: "Kategori",
+            Zimmetli: "Zimmetli",
+            Departman: "Departman",
+            Lokasyon: "Lokasyon",
+            Durum: "Durum",
+            Fiyat: "Fiyat",
+            AlimTarihi: "Alım Tarihi",
+            VerilisTarihi: "Veriliş Tarihi",
+            Amortisman: "Amortisman"
+          };
+      document.getElementById("bilgiKutusu").innerHTML = `
+        <p><strong>${t.SeriNo}:</strong> ${d.SeriNo}</p>
+        <p><strong>${t.Kategori}:</strong> ${d.Kategori}</p>
+        <p><strong>${t.Zimmetli}:</strong> ${d.ZimmetliKisi}</p>
+        <p><strong>${t.Departman}:</strong> ${d.Departman || "—"}</p>
+        <p><strong>${t.Lokasyon}:</strong> ${d.Lokasyon || "—"}</p>
+        <p><strong>${t.Durum}:</strong> ${d.Durum}</p>
+        <p><strong>${t.Fiyat}:</strong> ${d.Fiyat} ₺</p>
+        <p><strong>${t.AlimTarihi}:</strong> ${d.AlimTarihi?.split("T")[0]}</p>
+        <p><strong>${t.VerilisTarihi}:</strong> ${d.VerilisTarihi?.split("T")[0]}</p>
+        <p><strong>${t.Amortisman}:</strong> ${d.AmortismanBedeli} ₺ / yıl</p>
+      `;
+    } catch (err) {
+      document.body.innerHTML = isEnglish
+        ? "<h2>❌ Failed to load asset details.</h2>"
+        : "<h2>❌ Demirbaş bilgisi alınamadı.</h2>";
+    }
+  }
+  window.addEventListener("DOMContentLoaded", async () => {
+    await ayarYukle();
+    sayfayiHazirla();
+  });
+</script>
+  <div id="obysra-corner-logo">
+  <img src="images/obysra-logo.png" alt="Obysra Logo">
+</div>
+
+</body>
+</html>

@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demirbaş Güncelle</title>
+<link rel="stylesheet" href="css/logo.css">
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+    }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: url('https://www.transparenttextures.com/patterns/wood-pattern.png') repeat;
+      background-color: #deb887;
+      background-attachment: fixed;
+      padding: 2rem;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+    .form-container {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 2rem;
+      border-radius: 16px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+      max-width: 1000px;
+      width: 95%;
+    }
+    .form-container h2 {
+      text-align: center;
+      color: #2c3e50;
+      margin-bottom: 1.5rem;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px 40px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+    .form-group.full {
+      grid-column: span 2;
+    }
+    label {
+      font-weight: 500;
+      margin-bottom: 0.3rem;
+    }
+    input, select {
+      padding: 0.7rem;
+      border-radius: 8px;
+      border: 1px solid #999;
+      font-size: 1rem;
+      background-color: #fff;
+      transition: border-color 0.3s ease;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: #0984e3;
+      box-shadow: 0 0 0 2px rgba(9,132,227,0.2);
+    }
+
+    .button-group {
+      grid-column: span 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-top: 1rem;
+    }
+    button {
+      padding: 0.9rem 1.4rem;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.3s;
+      width: 40%;
+      text-align: center;
+    }
+    #guncelleBtn {
+      background-color: #27ae60;
+      color: white;
+    }
+    #guncelleBtn:hover {
+      background-color: #1e8449;
+    }
+    #listeyeDonBtn {
+      background: #636e72;
+      color: white;
+    }
+    #listeyeDonBtn:hover {
+      background: #2d3436;
+    }
+    @media (max-width: 768px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="form-container">
+      <h2 id="formTitle">✏️ Demirbaş Güncelle</h2>
+    <div class="form-grid">
+<div class="form-group">
+    <label for="ad">Ürün Adı:</label>
+    <input type="text" id="ad">
+  </div>
+  <div class="form-group">
+<label for="kategori">Kategori:</label>
+    <select id="kategori"></select>
+  </div>
+  <div class="form-group">
+  <label id="durumLabel" for="durum">Durum:</label>
+  <select id="durum">
+    <option value="Çalışıyor (Kullanımda)">Çalışıyor (Kullanımda)</option>
+    <option value="Çalışıyor (Pasif)">Çalışıyor (Pasif)</option>
+    <option value="Bakımda">Bakımda</option>
+    <option value="Arızalı">Arızalı</option>
+    <option value="Hurdaya Ayrıldı">Hurdaya Ayrıldı</option>
+  </select>
+</div>
+  <div class="form-group">
+<label for="fiyat">Fiyat:</label>
+    <input type="text" id="fiyat">
+  </div>
+  <div class="form-group">
+    <label for="alimTarihi">Alım Tarihi (Satın Alma):</label>
+    <input type="date" id="alimTarihi">
+  </div>
+  <div class="form-group">
+    <label for="verilisTarihi">Veriliş Tarihi (Zimmet):</label>
+    <input type="date" id="verilisTarihi">
+  </div>
+    <div class="form-group">
+      <label for="zimmetli">Zimmetli:</label>
+      <select id="zimmetli">
+        <option value="" disabled selected>Seçiniz</option>
+      </select>
+    </div>
+  <div class="form-group">
+    <label for="sehir">Şehir Seçin:</label>
+    <select id="sehir">
+    </select>
+  </div>
+  <div class="form-group">
+    <label for="ilce">İlçe Seçin:</label>
+    <select id="ilce">
+      <option value="" disabled selected>Önce şehir seçin</option>
+    </select>
+  </div>
+  <div class="form-group">
+    <label for="lokasyon">Lokasyon:</label>
+    <input type="text" id="lokasyon" placeholder="Örn: Merkez Bina 2.Kat">
+  </div>
+    <div class="form-group">
+    <label for="garantiSuresi">Garanti Süresi (Yıl):</label>
+    <input type="number" id="garantiSuresi">
+  </div>
+  <div class="form-group">
+    <label for="departman">Departman:</label>
+<select id="departman"></select>
+  </div>
+
+  <div class="form-group">
+    <label for="kullanimOmru">Kullanım Ömrü (Yıl):</label>
+    <input type="number" id="kullanimOmru">
+  </div>
+<div class="button-group">
+  <button id="guncelleBtn">Güncelle</button>
+  <button id="listeyeDonBtn">📋 Listeye Dön</button>
+</div>
+    </div>
+<script>
+  function getCookie(name) {
+  const value = `; ${document.cookie}`;
+  const parts = value.split(`; ${name}=`);
+  if (parts.length === 2) return parts.pop().split(";").shift();
+}
+
+  const kategoriSelect = document.getElementById("kategori");
+const departmanSelect = document.getElementById("departman");
+
+async function kategoriDropdownuDoldur(firmaId, isEnglish) {
+  try {
+    const res = await fetch(`/kategoriler?firmaId=${firmaId}`);
+    const data = await res.json();
+    kategoriSelect.innerHTML = `<option value="" disabled selected>${isEnglish ? "Select Category / Subcategory" : "Kategori / AltKategori Seçin"}</option>`;
+    data.forEach(k => {
+      const val = `${k.AnaKategori} / ${k.AltKategori}`;
+      const text = isEnglish && k.AnaKategoriEN && k.AltKategoriEN
+        ? `${k.AnaKategoriEN} / ${k.AltKategoriEN}`
+        : val;
+      const opt = document.createElement("option");
+      opt.value = val;
+      opt.textContent = text;
+      kategoriSelect.appendChild(opt);
+    });
+  } catch (err) {
+    console.error("Kategori verileri alınamadı:", err);
+  }
+}
+
+async function departmanDropdownuDoldur(firmaId, isEnglish) {
+  try {
+    const res = await fetch(`/departmanlar?firmaId=${firmaId}`);
+    const data = await res.json();
+    departmanSelect.innerHTML = `<option value="" disabled selected>${isEnglish ? "Select Department" : "Departman Seçin"}</option>`;
+    data.forEach(d => {
+      const val = d.DepartmanAdi;
+      const text = isEnglish && d.DepartmanEN ? d.DepartmanEN : val;
+      const opt = document.createElement("option");
+      opt.value = val;
+      opt.textContent = text;
+      departmanSelect.appendChild(opt);
+    });
+  } catch (err) {
+    console.error("Departman verileri alınamadı:", err);
+  }
+}
+async function sehirDropdownuDoldur(isEnglish) {
+  try {
+    const res = await fetch("/data/il-ilce.json");
+    const data = await res.json();
+    const sehirSelect = document.getElementById("sehir");
+    sehirSelect.innerHTML = `<option value="" disabled selected>${isEnglish ? "Select City" : "Şehir Seçin"}</option>`;
+
+    Object.keys(data).forEach(sehir => {
+      const opt = document.createElement("option");
+      opt.value = sehir;
+      opt.textContent = sehir;
+      sehirSelect.appendChild(opt);
+    });
+  } catch (err) {
+    console.error("❌ Şehir verisi yüklenemedi:", err);
+  }
+}
+async function ilceDropdownuDoldur(sehir, isEnglish) {
+  try {
+    const res = await fetch("/data/il-ilce.json");
+    const data = await res.json();
+    const ilceSelect = document.getElementById("ilce");
+
+    ilceSelect.innerHTML = `<option value="" disabled selected>${isEnglish ? "Select District" : "İlçe Seçin"}</option>`;
+
+    const ilceler = data[sehir] || [];
+    ilceler.forEach(ilce => {
+      const opt = document.createElement("option");
+      opt.value = ilce;
+      opt.textContent = ilce;
+      ilceSelect.appendChild(opt);
+    });
+  } catch (err) {
+    console.error("❌ İlçe verisi yüklenemedi:", err);
+  }
+}
+document.addEventListener("DOMContentLoaded", async () => {
+    let tarihFormati = "YYYY-MM-DD";
+    let firmaId = 0;
+    let isEnglish = false;
+try {
+  const cookie = document.cookie
+    .split('; ')
+    .find(c => c.startsWith("auth="));
+  if (cookie) {
+    const decoded = decodeURIComponent(cookie.split("=")[1]);
+    const parsed = JSON.parse(decoded);
+    firmaId = parsed.firmaId;
+    const res = await fetch(`/ayarlar/${parsed.username}`);
+    const ayar = await res.json();
+    isEnglish = ayar?.Dil === "en";
+    await sehirDropdownuDoldur(firmaId, isEnglish);
+    await kategoriDropdownuDoldur(firmaId, isEnglish);
+    await departmanDropdownuDoldur(firmaId, isEnglish);
+  }
+} catch (err) {
+    console.warn("Dropdown verileri için auth hatası:", err);
+  }
+if (isEnglish) {
+  document.querySelector("h1").textContent = "✏️ Update Asset";
+  document.getElementById("guncelleBtn").textContent = "Update";
+  document.getElementById("listeyeDonBtn").textContent = "📋 Back to List";
+  document.getElementById("cikisBtn").textContent = "🚪 Logout";
+  document.querySelector("label[for='ad']").textContent = "Product Name:";
+  document.querySelector("label[for='kategori']").textContent = "Category / Subcategory:";
+  document.querySelector("label[for='fiyat']").textContent = "Price:";
+  document.querySelector("label[for='alimTarihi']").textContent = "Purchase Date:";
+  document.querySelector("label[for='verilisTarihi']").textContent = "Assignment Date:";
+  document.querySelector("label[for='zimmetli']").textContent = "Assignee:";
+  document.querySelector("label[for='sehir']").textContent = "City:";
+  document.querySelector("label[for='ilce']").textContent = "District:";
+  document.querySelector("label[for='lokasyon']").textContent = "Location:";
+  document.querySelector("label[for='departman']").textContent = "Department:";
+  document.querySelector("label[for='garantiSuresi']").textContent = "Warranty (Years):";
+  document.querySelector("label[for='kullanimOmru']").textContent = "Lifespan (Years):";
+  document.getElementById("durumLabel").textContent = "Status:";
+
+  const durumSelect = document.getElementById("durum");
+  durumSelect.innerHTML = `
+    <option value="Çalışıyor (Kullanımda)">Working (In Use)</option>
+    <option value="Çalışıyor (Pasif)">Working (Idle)</option>
+    <option value="Bakımda">Under Maintenance</option>
+    <option value="Arızalı">Faulty</option>
+    <option value="Hurdaya Ayrıldı">Scrapped</option>
+  `;
+}
+document.getElementById("sehir").addEventListener("change", async function () {
+  const sehir = this.value;
+  await ilceDropdownuDoldur(sehir, firmaId, isEnglish);
+});
+
+  document.getElementById("listeyeDonBtn").addEventListener("click", () => {
+    window.location.href = "/form.html";
+  });
+  const urlParams = new URLSearchParams(window.location.search);
+  const id = urlParams.get("id");
+  if (!id) {
+     bildirimGoster("ID bulunamadı!");
+    window.location.href = "/form.html";
+    return;
+  }
+  try {
+const response = await fetch(`/kullanicilar?firmaId=${firmaId}`);
+    const kullanicilar = await response.json();
+    const zimmetliSelect = document.getElementById("zimmetli");
+zimmetliSelect.innerHTML = `<option value="" disabled selected>${isEnglish ? "Select Assignee" : "Seçiniz"}</option>`;
+kullanicilar.forEach(k => {
+  const opt = document.createElement("option");
+  opt.value = k.KullaniciAdi;
+  opt.textContent = k.KullaniciAdi;
+  zimmetliSelect.appendChild(opt);
+});
+  } catch (err) {
+    console.warn("❌ Kullanıcılar yüklenemedi:", err);
+  }
+try {
+
+  const res = await fetch(`${window.location.origin}/demirbaslar/${id}`,);
+  const text = await res.text(); // önce düz metin al
+
+  if (!res.ok) {
+    console.error("📛 Hatalı yanıt:", res.status, text); // DETAYLI log
+    throw new Error(`Sunucu hatası: ${res.status} - ${text}`);
+  }
+
+  const data = JSON.parse(text);
+  console.log("🔍 Demirbaş verisi:", data); // kontrol amaçlı
+
+  tarihFormati = data.TarihFormati || "YYYY-MM-DD";
+  document.getElementById("ad").value = data.Ad || "";
+  document.getElementById("kategori").value = data.Kategori || "";
+  document.getElementById("durum").value = data.Durum || "Çalışıyor (Kullanımda)";
+  document.getElementById("fiyat").value = data.Fiyat ? data.Fiyat.toLocaleString('tr-TR') : "";
+  document.getElementById("verilisTarihi").value = 
+  data.VerilisTarihi && data.VerilisTarihi !== "-" ? formatTarih(data.VerilisTarihi, tarihFormati) : "";
+  document.getElementById("alimTarihi").value = 
+  data.AlimTarihi && data.AlimTarihi !== "-" ? formatTarih(data.AlimTarihi, tarihFormati) : "";
+  document.getElementById("zimmetli").value = data.ZimmetliKisi || null;
+
+ if (data.Sehir) {
+  const sehirSelect = document.getElementById("sehir");
+  const ilceSelect = document.getElementById("ilce");
+  sehirSelect.value = data.Sehir;
+await ilceDropdownuDoldur(data.Sehir, firmaId, isEnglish);
+setTimeout(() => {
+  ilceSelect.value = data.Ilce || "";
+}, 300);
+}
+
+  document.getElementById("lokasyon").value = data.Lokasyon || "";
+  document.getElementById("departman").value = data.Departman || "";
+  document.getElementById("garantiSuresi").value = data.GarantiSuresi || "";
+  document.getElementById("kullanimOmru").value = data.KullanimOmru || ""; 
+  
+} catch (error) {
+  console.error("❌ Veri çekme hatası:", error);
+  bildirimGoster("Demirbaş bilgisi alınamadı.");
+  window.location.href = "/form.html";
+}
+
+try {
+   if (ayar.FontSize === "small") {
+      document.body.style.fontSize = "12px";
+    } else if (ayar.FontSize === "large") {
+      document.body.style.fontSize = "18px";
+    } else {
+      document.body.style.fontSize = "16px";
+    }
+  } catch (err) {
+    console.warn("Yazı boyutu ayarı alınamadı", err);
+  }
+  document.getElementById("guncelleBtn").addEventListener("click", async () => {
+    const rawFiyat = document.getElementById("fiyat").value.replace(/\./g, "").replace(/,/g, ".");
+    const fiyatDegeri = parseFloat(rawFiyat) || 0;
+    const zimmetliSecim = document.getElementById("zimmetli").value;
+
+    const veri = {
+      Ad: document.getElementById("ad").value,
+      Kategori: document.getElementById("kategori").value,
+      Durum: document.getElementById("durum").value,
+      Fiyat: fiyatDegeri,
+      AlimTarihi: document.getElementById("alimTarihi").value || null,
+      VerilisTarihi: document.getElementById("verilisTarihi").value || null,
+      ZimmetliKisi: zimmetliSecim || null,
+      Sehir: document.getElementById("sehir").value,
+      Ilce: document.getElementById("ilce").value,
+      GarantiSuresi: document.getElementById("garantiSuresi").value,
+      KullanimOmru: document.getElementById("kullanimOmru").value,
+      Lokasyon: document.getElementById("lokasyon").value,
+      Departman: document.getElementById("departman").value
+    };
+
+    try {
+      const response = await fetch(`http://localhost:3010/demirbaslar/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(veri)
+      });
+if (response.ok) {
+  const mesaj = isEnglish ? "✅ Asset updated successfully!" : "✅ Demirbaş başarıyla güncellendi!";
+  bildirimGoster(mesaj);
+  window.location.href = "/form.html";
+} else {
+  const hataMesaj = isEnglish ? "❌ Update failed!" : "❌ Güncelleme başarısız!";
+  bildirimGoster(hataMesaj);
+}
+    } catch (error) {
+  console.error("❌ Güncelleme hatası:", error);
+   bildirimGoster(isEnglish ? "❌ An unexpected error occurred!" : "❌ Bir hata oluştu!");
+}
+
+  });
+});
+</script>
+<script src="/js/bildirim.js"></script>
+<script src="/js/tarih-format.js"></script>
+  <div id="obysra-corner-logo">
+  <img src="images/obysra-logo.png" alt="Obysra Logo">
+</div>
+
+</body>
+</html>
